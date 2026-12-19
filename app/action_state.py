@@ -16,6 +16,15 @@ from app.data_store import DataStore
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
+def _default_log_path() -> Path:
+    configured = os.environ.get("ACTION_LOG_PATH")
+    if configured:
+        return Path(configured)
+    if os.environ.get("VERCEL"):
+        return Path(tempfile.gettempdir()) / "actions_log.jsonl"
+    return PROJECT_ROOT / "actions_log.jsonl"
+
+
 class ActionError(Exception):
     def __init__(self, code: str, message: str) -> None:
         self.code = code
@@ -32,7 +41,7 @@ class ActionState:
 
     def __init__(self, store: DataStore, log_path: Path | None = None) -> None:
         self.store = store
-        self.log_path = Path(log_path) if log_path is not None else PROJECT_ROOT / "actions_log.jsonl"
+        self.log_path = Path(log_path) if log_path is not None else _default_log_path()
         self.lock_path = self.log_path.with_suffix(self.log_path.suffix + ".lock")
         self._thread_lock = threading.RLock()
         # Fail closed before serving requests if persisted state is malformed.
