@@ -43,6 +43,15 @@ def create_app(
         message = f"Request is missing or malformed: {details or 'invalid JSON body'}."
         return JSONResponse(status_code=200, content=failure("invalid_request", message))
 
+    @app.get("/")
+    async def root() -> dict:
+        return {
+            "name": "Alcovia Tools",
+            "status": "ok",
+            "docs": "/docs",
+            "tools": "/tools",
+        }
+
     @app.get("/tools")
     async def list_tools() -> dict:
         return {"tools": TOOLS}
