@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+actions_log.jsonl
+actions_log.jsonl.lock
+ASSIGNMENT.md
